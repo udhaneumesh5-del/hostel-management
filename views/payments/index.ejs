@@ -1,0 +1,106 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-currency-rupee"></i> Payment Management</h1>
+    <a href="/payments/add" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Add Payment
+    </a>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body">
+                <h6>Total Collected</h6>
+                <h3>₹<%= summary ? summary.total_collected : 0 %></h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body">
+                <h6>Pending Amount</h6>
+                <h3>₹<%= summary ? summary.pending_amount : 0 %></h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body">
+                <h6>Completed</h6>
+                <h3><%= summary ? summary.completed_count : 0 %></h3>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-danger text-white">
+            <div class="card-body">
+                <h6>Pending</h6>
+                <h3><%= summary ? summary.pending_count : 0 %></h3>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="GET" class="row mb-3">
+            <div class="col-md-4">
+                <input type="text" name="search" class="form-control" placeholder="Search by name or receipt..." value="<%= search %>">
+            </div>
+            <div class="col-md-3">
+                <select name="status" class="form-select">
+                    <option value="">All Status</option>
+                    <option value="completed" <%= statusFilter === 'completed' ? 'selected' : '' %>>Completed</option>
+                    <option value="pending" <%= statusFilter === 'pending' ? 'selected' : '' %>>Pending</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">Filter</button>
+            </div>
+            <div class="col-md-3">
+                <a href="/payments" class="btn btn-secondary w-100">Reset</a>
+            </div>
+        </form>
+        
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Receipt No</th>
+                        <th>Student Name</th>
+                        <th>Amount</th>
+                        <th>Payment Type</th>
+                        <th>Payment Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (payments && payments.length > 0) { %>
+                        <% payments.forEach(payment => { %>
+                            <tr>
+                                <td><%= payment.receipt_number %></td>
+                                <td><%= payment.full_name %></td>
+                                <td>₹<%= payment.amount %></td>
+                                <td><%= payment.payment_type %></td>
+                                <td><%= new Date(payment.payment_date).toLocaleDateString() %></td>
+                                <td>
+                                    <span class="badge bg-<%= payment.status === 'completed' ? 'success' : 'warning' %>">
+                                        <%= payment.status %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="/payments/<%= payment.id %>" class="btn btn-sm btn-info">View</a>
+                                    <a href="/payments/<%= payment.id %>/receipt" class="btn btn-sm btn-secondary" target="_blank">Receipt</a>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="7" class="text-center">No payments found</td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

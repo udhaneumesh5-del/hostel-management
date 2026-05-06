@@ -1,0 +1,119 @@
+const express = require('express');
+const mysql = require('mysql2/promise');
+const path = require('path');
+const ejsLayouts = require('express-ejs-layouts');
+const session = require('express-session');
+const bodyParser = require('body-parser');
+const cookieParser = require('cookie-parser');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+// Database configuration
+const dbConfig = {
+    host: 'localhost',
+    user: 'root',  // Change as per your setup
+    password: '',   // Change as per your setup
+    database: 'hostel_management',
+    waitForConnections: true,
+    connectionLimit: 10,
+    queueLimit: 0
+};
+
+// Create database connection pool
+const pool = mysql.createPool(dbConfig);
+
+// Test database connection
+(async () => {
+    try {
+        const connection = await pool.getConnection();
+        console.log('Database connected successfully');
+        connection.release();
+    } catch (error) {
+        console.error('Database connection failed:', error.message);
+    }
+})();
+
+// Make db available to routes
+app.use((req, res, next) => {
+    req.db = pool;
+    next();
+});
+
+// Middleware setup
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
+app.use(cookieParser());
+app.use(express.static(path.join(__dirname, 'public')));
+
+// Session configuration
+app.use(session({
+    secret: 'your-secret-key-change-this',
+    resave: false,
+    saveUninitialized: true,
+    cookie: { secure: false } // Set to true if using HTTPS
+}));
+
+// View engine setup
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+
+// EJS Layouts setup (optional - remove if not using layouts)
+// app.use(ejsLayouts);
+// app.set('layout', 'layout'); // Uncomment if using layouts
+
+// Make session and user data available to all views
+app.use((req, res, next) => {
+    res.locals.user = req.session.user || null;
+    res.locals.success = req.query.success || null;
+    res.locals.error = req.query.error || null;
+    next();
+});
+
+// Import routes
+const bookingRoutes = require('./routes/bookingRoutes');
+const studentRoutes = require('./routes/studentRoutes');
+const roomRoutes = require('./routes/roomRoutes');
+const paymentRoutes = require('./routes/paymentRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes');
+
+// Use routes
+app.use('/bookings', bookingRoutes);
+app.use('/students', studentRoutes);
+app.use('/rooms', roomRoutes);
+app.use('/payments', paymentRoutes);
+app.use('/dashboard', dashboardRoutes);
+
+// Home route
+app.get('/', (req, res) => {
+    res.redirect('/dashboard');
+});
+
+// Health check route
+app.get('/health', (req, res) => {
+    res.status(200).json({ status: 'OK', timestamp: new Date() });
+});
+
+// Error handling middleware for 404
+app.use((req, res) => {
+    res.status(404).render('error', { 
+        message: 'Page not found',
+        error: { status: 404 }
+    });
+});
+
+// Global error handling middleware
+app.use((err, req, res, next) => {
+    console.error('Error:', err.stack);
+    res.status(err.status || 500).render('error', {
+        message: err.message || 'Something went wrong!',
+        error: process.env.NODE_ENV === 'development' ? err : {}
+    });
+});
+
+// Start server
+app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+});
+
+module.exports = { app, pool };

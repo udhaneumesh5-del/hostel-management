@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title><%= title %></title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f4f4; padding: 20px; }
+        .container { max-width: 1000px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        h1 { color: #333; margin-bottom: 20px; }
+        .section { margin-bottom: 30px; }
+        .section h2 { background: #4CAF50; color: white; padding: 10px; margin-bottom: 15px; border-radius: 4px; }
+        .info-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; }
+        .info-item { padding: 10px; border-bottom: 1px solid #eee; }
+        .info-label { font-weight: bold; color: #555; }
+        .btn-back { display: inline-block; padding: 10px 20px; background: #666; color: white; text-decoration: none; border-radius: 4px; margin-top: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #f0f0f0; }
+        .status { padding: 4px 8px; border-radius: 4px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1><%= title %></h1>
+        
+        <div class="section">
+            <h2>Booking Information</h2>
+            <div class="info-grid">
+                <div class="info-item"><span class="info-label">Booking ID:</span> <%= booking.id %></div>
+                <div class="info-item"><span class="info-label">Status:</span> 
+                    <span class="status status-<%= booking.status %>"><%= booking.status %></span>
+                </div>
+                <div class="info-item"><span class="info-label">Booking Date:</span> <%= new Date(booking.booking_date).toLocaleDateString() %></div>
+                <div class="info-item"><span class="info-label">Duration:</span> <%= booking.duration_months %> months</div>
+                <div class="info-item"><span class="info-label">Check In Date:</span> <%= new Date(booking.check_in_date).toLocaleDateString() %></div>
+                <div class="info-item"><span class="info-label">Check Out Date:</span> <%= new Date(booking.check_out_date).toLocaleDateString() %></div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Student Information</h2>
+            <div class="info-grid">
+                <div class="info-item"><span class="info-label">Name:</span> <%= booking.full_name %></div>
+                <div class="info-item"><span class="info-label">Student ID:</span> <%= booking.student_id %></div>
+                <div class="info-item"><span class="info-label">Phone:</span> <%= booking.phone || 'N/A' %></div>
+                <div class="info-item"><span class="info-label">Email:</span> <%= booking.email || 'N/A' %></div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Room Information</h2>
+            <div class="info-grid">
+                <div class="info-item"><span class="info-label">Room Number:</span> <%= booking.room_number %></div>
+                <div class="info-item"><span class="info-label">Room Type:</span> <%= booking.room_type %></div>
+                <div class="info-item"><span class="info-label">Rent per Month:</span> ₹<%= booking.rent_per_month %></div>
+            </div>
+        </div>
+        
+        <div class="section">
+            <h2>Payment History</h2>
+            <% if (payments && payments.length > 0) { %>
+                <table>
+                    <thead>
+                        <tr><th>Date</th><th>Amount</th><th>Method</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
+                        <% payments.forEach(payment => { %>
+                            <tr>
+                                <td><%= new Date(payment.payment_date).toLocaleDateString() %></td>
+                                <td>₹<%= payment.amount %></td>
+                                <td><%= payment.payment_method %></td>
+                                <td><%= payment.status %></td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            <% } else { %>
+                <p>No payments recorded yet.</p>
+            <% } %>
+        </div>
+        
+        <a href="/bookings" class="btn-back">← Back to Bookings</a>
+    </div>
+</body>
+</html>

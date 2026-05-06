@@ -1,0 +1,51 @@
+<div class="card">
+    <div class="card-header">
+        <h4><i class="bi bi-door-open"></i> Add New Room</h4>
+    </div>
+    <div class="card-body">
+        <form action="/rooms/add" method="POST">
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label>Room Number *</label>
+                    <input type="text" name="room_number" class="form-control" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label>Floor</label>
+                    <input type="number" name="floor" class="form-control">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label>Room Type</label>
+                    <select name="room_type" class="form-select">
+                        <option value="single">Single</option>
+                        <option value="double">Double</option>
+                        <option value="triple">Triple</option>
+                        <option value="dormitory">Dormitory</option>
+                    </select>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label>Capacity</label>
+                    <input type="number" name="capacity" class="form-control" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label>Rent per Month (₹)</label>
+                    <input type="number" name="rent_per_month" class="form-control" step="0.01" required>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label>Status</label>
+                    <select name="status" class="form-select">
+                        <option value="available">Available</option>
+                        <option value="occupied">Occupied</option>
+                        <option value="maintenance">Maintenance</option>
+                        <option value="reserved">Reserved</option>
+                    </select>
+                </div>
+                <div class="col-md-12 mb-3">
+                    <label>Amenities</label>
+                    <textarea name="amenities" class="form-control" rows="3" placeholder="AC, WiFi, Attached Bathroom, etc."></textarea>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Room</button>
+            <a href="/rooms" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>

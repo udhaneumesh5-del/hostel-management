@@ -1,0 +1,85 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-people"></i> Students Management</h1>
+    <a href="/students/add" class="btn btn-primary">
+        <i class="bi bi-plus-circle"></i> Add New Student
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <form method="GET" class="mb-3">
+            <div class="input-group">
+                <input type="text" name="search" class="form-control" placeholder="Search by name or ID..." value="<%= search %>">
+                <button type="submit" class="btn btn-primary">
+                    <i class="bi bi-search"></i> Search
+                </button>
+                <% if (search) { %>
+                    <a href="/students" class="btn btn-secondary">Clear</a>
+                <% } %>
+            </div>
+        </form>
+        
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Student ID</th>
+                        <th>Full Name</th>
+                        <th>Course</th>
+                        <th>Semester</th>
+                        <th>Phone</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% if (students && students.length > 0) { %>
+                        <% students.forEach(student => { %>
+                            <tr>
+                                <td><%= student.id %></td>
+                                <td><%= student.student_id %></td>
+                                <td><%= student.full_name %></td>
+                                <td><%= student.course %></td>
+                                <td><%= student.semester %></td>
+                                <td><%= student.phone %></td>
+                                <td>
+                                    <span class="badge bg-<%= student.status === 'active' ? 'success' : 'danger' %>">
+                                        <%= student.status %>
+                                    </span>
+                                </td>
+                                <td>
+                                    <a href="/students/<%= student.id %>" class="btn btn-sm btn-info">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                    <a href="/students/<%= student.id %>/edit" class="btn btn-sm btn-warning">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <button onclick="if(confirmDelete()) fetch('/students/<%= student.id %>/delete', {method: 'DELETE'}).then(() => location.reload())" class="btn btn-sm btn-danger">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </td>
+                            </tr>
+                        <% }) %>
+                    <% } else { %>
+                        <tr>
+                            <td colspan="8" class="text-center">No students found</td>
+                        </tr>
+                    <% } %>
+                </tbody>
+            </table>
+        </div>
+        
+        <% if (totalPages > 1) { %>
+            <nav>
+                <ul class="pagination justify-content-center">
+                    <% for (let i = 1; i <= totalPages; i++) { %>
+                        <li class="page-item <%= currentPage === i ? 'active' : '' %>">
+                            <a class="page-link" href="?page=<%= i %><%= search ? '&search=' + search : '' %>"><%= i %></a>
+                        </li>
+                    <% } %>
+                </ul>
+            </nav>
+        <% } %>
+    </div>
+</div>

@@ -1,0 +1,43 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-megaphone"></i> Notices & Announcements</h1>
+    <% if (user && (user.role === 'admin' || user.role === 'staff')) { %>
+        <a href="/notices/add" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> Post Notice
+        </a>
+    <% } %>
+</div>
+
+<div class="row">
+    <% if (notices && notices.length > 0) { %>
+        <% notices.forEach(notice => { %>
+            <div class="col-md-6 mb-4">
+                <div class="card h-100 border-<%= notice.priority === 'high' ? 'danger' : notice.priority === 'medium' ? 'warning' : 'info' %>">
+                    <div class="card-header bg-<%= notice.priority === 'high' ? 'danger' : notice.priority === 'medium' ? 'warning' : 'info' %> text-white">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0"><%= notice.title %></h5>
+                            <small><i class="bi bi-calendar"></i> <%= new Date(notice.created_at).toLocaleDateString() %></small>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <p><%= notice.content %></p>
+                        <small class="text-muted">
+                            <i class="bi bi-tag"></i> <%= notice.category %> | 
+                            <i class="bi bi-person"></i> Posted by: <%= notice.posted_by_name || 'Admin' %>
+                        </small>
+                    </div>
+                    <% if (user && (user.role === 'admin')) { %>
+                        <div class="card-footer">
+                            <button onclick="if(confirm('Delete this notice?')) fetch('/notices/<%= notice.id %>/delete', {method: 'DELETE'}).then(() => location.reload())" class="btn btn-sm btn-danger">
+                                <i class="bi bi-trash"></i> Delete
+                            </button>
+                        </div>
+                    <% } %>
+                </div>
+            </div>
+        <% }) %>
+    <% } else { %>
+        <div class="col-12">
+            <div class="alert alert-info">No notices available.</div>
+        </div>
+    <% } %>
+</div>

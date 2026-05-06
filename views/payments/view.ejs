@@ -1,0 +1,42 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-receipt"></i> Payment Details</h1>
+    <div>
+        <a href="/payments/<%= payment.id %>/receipt" class="btn btn-info" target="_blank">
+            <i class="bi bi-printer"></i> Print Receipt
+        </a>
+        <a href="/payments" class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i> Back
+        </a>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header bg-primary text-white">
+        <h5 class="mb-0">Payment Information</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <p><strong>Receipt Number:</strong> <span class="badge bg-info"><%= payment.receipt_number %></span></p>
+                <p><strong>Student Name:</strong> <%= payment.full_name %></p>
+                <p><strong>Student ID:</strong> <%= payment.student_id %></p>
+                <p><strong>Amount:</strong> <strong class="text-success">₹<%= payment.amount %></strong></p>
+                <p><strong>Payment Type:</strong> <%= payment.payment_type %></p>
+            </div>
+            <div class="col-md-6">
+                <p><strong>Payment Mode:</strong> <%= payment.payment_mode %></p>
+                <p><strong>Transaction ID:</strong> <%= payment.transaction_id || 'N/A' %></p>
+                <p><strong>Payment Date:</strong> <%= new Date(payment.payment_date).toLocaleDateString() %></p>
+                <p><strong>Due Date:</strong> <%= payment.due_date ? new Date(payment.due_date).toLocaleDateString() : 'N/A' %></p>
+                <p><strong>Status:</strong> 
+                    <span class="badge bg-<%= payment.status === 'completed' ? 'success' : 'warning' %>">
+                        <%= payment.status %>
+                    </span>
+                </p>
+            </div>
+            <div class="col-12">
+                <p><strong>Remarks:</strong> <%= payment.remarks || 'No remarks' %></p>
+            </div>
+        </div>
+    </div>
+</div>

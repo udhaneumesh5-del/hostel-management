@@ -1,0 +1,78 @@
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-exclamation-triangle"></i> Complaint #<%= complaint.id %></h1>
+    <a href="/complaints" class="btn btn-secondary">Back</a>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card mb-4">
+            <div class="card-header bg-primary text-white">
+                <h5 class="mb-0">Complaint Details</h5>
+            </div>
+            <div class="card-body">
+                <h4><%= complaint.subject %></h4>
+                <p><strong>Description:</strong> <%= complaint.description %></p>
+                <hr>
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Student:</strong> <%= complaint.full_name %> (<%= complaint.student_id %>)</p>
+                        <p><strong>Room:</strong> <%= complaint.room_number || 'N/A' %></p>
+                        <p><strong>Type:</strong> <%= complaint.complaint_type %></p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Priority:</strong> 
+                            <span class="badge bg-<%= complaint.priority === 'urgent' ? 'danger' : complaint.priority === 'high' ? 'warning' : 'info' %>">
+                                <%= complaint.priority %>
+                            </span>
+                        </p>
+                        <p><strong>Status:</strong> 
+                            <span class="badge bg-<%= complaint.status === 'pending' ? 'warning' : complaint.status === 'in_progress' ? 'info' : 'success' %>">
+                                <%= complaint.status %>
+                            </span>
+                        </p>
+                        <p><strong>Date:</strong> <%= new Date(complaint.created_at).toLocaleString() %></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header bg-success text-white">
+                <h5 class="mb-0">Update Status</h5>
+            </div>
+            <div class="card-body">
+                <form action="/complaints/<%= complaint.id %>/update" method="POST">
+                    <div class="mb-3">
+                        <label>Status</label>
+                        <select name="status" class="form-select">
+                            <option value="pending" <%= complaint.status === 'pending' ? 'selected' : '' %>>Pending</option>
+                            <option value="in_progress" <%= complaint.status === 'in_progress' ? 'selected' : '' %>>In Progress</option>
+                            <option value="resolved" <%= complaint.status === 'resolved' ? 'selected' : '' %>>Resolved</option>
+                            <option value="rejected" <%= complaint.status === 'rejected' ? 'selected' : '' %>>Rejected</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label>Assign to Staff</label>
+                        <select name="assigned_to" class="form-select">
+                            <option value="">Unassigned</option>
+                            <% staff.forEach(s => { %>
+                                <option value="<%= s.id %>" <%= complaint.assigned_to === s.id ? 'selected' : '' %>><%= s.full_name %></option>
+                            <% }) %>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label>Feedback/Resolution</label>
+                        <textarea name="feedback" class="form-control" rows="3"><%= complaint.feedback || '' %></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label>Rating (1-5)</label>
+                        <input type="number" name="rating" class="form-control" min="1" max="5" value="<%= complaint.rating || '' %>">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100">Update Complaint</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
